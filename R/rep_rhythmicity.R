@@ -35,7 +35,7 @@
 ##' offset <- runif(1,0,3)
 ##' sigmaMat <- ifelse(diag(m)==1,1,rho)
 ##' tt <- rep(runif(m,0,24),n)
-##' yy <- as.vector(t(mvrnorm(n,rep(offset,m),sigmaMat)))
+##' yy <- as.vector(t(MASS::mvrnorm(n,rep(offset,m),sigmaMat)))
 
 ##' rpt_rhythmicity(tt, yy, id, period=24, method="LR")
 ##'
@@ -51,7 +51,7 @@
 ##'sigmaMat <- ifelse(diag(m)==1,1,rho)
 ##'t <- runif(m,0,24)
 ##'tt <- rep(t,n)
-##'yy <- as.vector(t(mvrnorm(n,amp*sin(2*pi/24*(phase+t))+offset,sigmaMat)))
+##'yy <- as.vector(t(MASS::mvrnorm(n,amp*sin(2*pi/24*(phase+t))+offset,sigmaMat)))
 ##'rpt_rhythmicity(tt, yy, id, period=24, method="LR")
 
 
@@ -59,8 +59,8 @@ rpt_rhythmicity <- function(tt,yy,id,period=24,method="LR"){
   temp_data <- data.frame("y"=yy,"EE"=sin(2*pi/period*tt),"FF"=cos(2*pi/period*tt),"id"=id)
 
   # lmer with random intercept
-  rdm_int_h1 <- lmer(y~EE+FF+(1|id),data=temp_data,REML=F,control = lmerControl(check.conv.singular = .makeCC(action = "ignore", tol = formals(isSingular)$tol),check.conv.hess     = .makeCC(action = "ignore", tol = 1e-6),check.conv.grad     = .makeCC("ignore", tol = 2e-3, relTol = NULL)))
-  rdm_int_h0 <- lmer(y~(1|id),data=temp_data,REML=F,control = lmerControl(check.conv.singular = .makeCC(action = "ignore", tol = formals(isSingular)$tol),check.conv.hess     = .makeCC(action = "ignore", tol = 1e-6),check.conv.grad     = .makeCC("ignore", tol = 2e-3, relTol = NULL)))
+  rdm_int_h1 <- lmer(y~EE+FF+(1|id),data=temp_data,REML=F,control = lmerControl(check.conv.singular = .makeCC(action = "ignore", tol = 1e-4),check.conv.hess     = .makeCC(action = "ignore", tol = 1e-6),check.conv.grad     = .makeCC("ignore", tol = 2e-3, relTol = NULL)))
+  rdm_int_h0 <- lmer(y~(1|id),data=temp_data,REML=F,control = lmerControl(check.conv.singular = .makeCC(action = "ignore", tol = 1e-4),check.conv.hess     = .makeCC(action = "ignore", tol = 1e-6),check.conv.grad     = .makeCC("ignore", tol = 2e-3, relTol = NULL)))
 
   C0 <- coef(summary(rdm_int_h1))[ 1, "Estimate"]
   EE <- coef(summary(rdm_int_h1))[ 2, "Estimate"]

@@ -55,11 +55,11 @@
 ##'sigmaMat2 <- ifelse(diag(m2)==1,1,rho)
 ##'t1 <- runif(m1,0,24)
 ##'tt1 <- rep(t1,n1)
-##'yy1 <- as.vector(t(mvrnorm(n1,amp1*sin(2*pi/24*(phase1+t1))+offset1,sigmaMat1)))
+##'yy1 <- as.vector(t(MASS::mvrnorm(n1,amp1*sin(2*pi/24*(phase1+t1))+offset1,sigmaMat1)))
 
 ##'t2 <- runif(m2,0,24)
 ##'tt2 <- rep(t2,n2)
-##'yy2 <- as.vector(t(mvrnorm(n2,amp2*sin(2*pi/24*(phase2+t2))+offset2,sigmaMat2)))
+##'yy2 <- as.vector(t(MASS::mvrnorm(n2,amp2*sin(2*pi/24*(phase2+t2))+offset2,sigmaMat2)))
 
 ##'group <- c(rep("group1",n1*m1),rep("group2",n2*m2))
 ##'rpt_diff(tt1,yy1,tt2,yy2,id1,id2,group)
@@ -80,11 +80,11 @@
 ##'sigmaMat2 <- ifelse(diag(m2)==1,1,rho)
 ##'t1 <- runif(m1,0,24)
 ##'tt1 <- rep(t1,n1)
-##'yy1 <- as.vector(t(mvrnorm(n1,rep(offset1,m1),sigmaMat1)))
+##'yy1 <- as.vector(t(MASS::mvrnorm(n1,rep(offset1,m1),sigmaMat1)))
 
 ##'t2 <- runif(m2,0,24)
 ##'tt2 <- rep(t2,n2)
-##'yy2 <- as.vector(t(mvrnorm(n2,rep(offset2,m2),sigmaMat2)))
+##'yy2 <- as.vector(t(MASS::mvrnorm(n2,rep(offset2,m2),sigmaMat2)))
 
 ##'group <- c(rep("group1",n1*m1),rep("group2",n2*m2))
 ##'rpt_diff(tt1,yy1,tt2,yy2,id1,id2,group)
@@ -96,9 +96,9 @@ rpt_diff <- function(tt1,yy1,tt2,yy2,id1,id2,group,period=24,method="LR"){
   Y <- c((yy1),(yy2))
   testData <- data.frame(EE,FF,group,Y,id)
 
-  rdm_int_h0 <- lmer(Y~EE+FF+group+(1|id),data=testData,REML=F,control = lmerControl(check.conv.singular = .makeCC(action = "ignore", tol = formals(isSingular)$tol),check.conv.hess     = .makeCC(action = "ignore", tol = 1e-6),check.conv.grad     = .makeCC("ignore", tol = 2e-3, relTol = NULL)))
+  rdm_int_h0 <- lmer(Y~EE+FF+group+(1|id),data=testData,REML=F,control = lmerControl(check.conv.singular = .makeCC(action = "ignore", tol = 1e-4),check.conv.hess     = .makeCC(action = "ignore", tol = 1e-6),check.conv.grad     = .makeCC("ignore", tol = 2e-3, relTol = NULL)))
 
-  rdm_int_h1 <- lmer(Y~EE+FF+group+EE*group+FF*group+(1|id),data=testData,REML=F,control = lmerControl(check.conv.singular = .makeCC(action = "ignore", tol = formals(isSingular)$tol),check.conv.hess     = .makeCC(action = "ignore", tol = 1e-6),check.conv.grad     = .makeCC("ignore", tol = 2e-3, relTol = NULL)))
+  rdm_int_h1 <- lmer(Y~EE+FF+group+EE*group+FF*group+(1|id),data=testData,REML=F,control = lmerControl(check.conv.singular = .makeCC(action = "ignore", tol = 1e-4),check.conv.hess     = .makeCC(action = "ignore", tol = 1e-6),check.conv.grad     = .makeCC("ignore", tol = 2e-3, relTol = NULL)))
 
 
   summh1 <- summary(rdm_int_h1)

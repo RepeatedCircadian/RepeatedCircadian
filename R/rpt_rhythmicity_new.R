@@ -40,7 +40,7 @@
 ##' offset <- runif(1,0,3)
 ##' sigmaMat <- ifelse(diag(m)==1,1,rho)
 ##' tt <- rep(runif(m,0,24),n)
-##' yy <- as.vector(t(mvrnorm(n,rep(offset,m),sigmaMat)))
+##' yy <- as.vector(t(MASS::mvrnorm(n,rep(offset,m),sigmaMat)))
 ##' group <- factor(rep(c('A','B'),each=60),levels = c('A','B'))
 ##' age <- rep(sample(20:80,n,replace = T),each=m)
 ##' data <- data.frame(y=yy,t=tt,id=id,group=group,age=age)
@@ -60,7 +60,7 @@
 ##' sigmaMat <- ifelse(diag(m)==1,1,rho)
 ##' t <- runif(m,0,24)
 ##' tt <- rep(t,n)
-##' yy <- as.vector(t(mvrnorm(n,amp*sin(2*pi/24*(phase+t))+offset,sigmaMat)))
+##' yy <- as.vector(t(MASS::mvrnorm(n,amp*sin(2*pi/24*(phase+t))+offset,sigmaMat)))
 ##' group <- factor(rep(c('A','B'),each=60),levels = c('A','B'))
 ##' age <- rep(sample(20:80,n,replace = T),each=m)
 ##' data <- data.frame(y=yy,t=tt,id=id,group=group,age=age)
@@ -124,8 +124,8 @@ rpt_rhythmicity_new <- function(data, period=24, type="int", method="LR", cov=NU
       model_h1 <- as.formula(paste('y', paste(c('EE','FF','(1|id)',cov), collapse=" + "), sep=" ~ "))
     }
     
-    rdm_int_h0 <- lmer(model_h0,data=temp_data,REML=F,control = lmerControl(check.conv.singular = .makeCC(action = "ignore", tol = formals(isSingular)$tol),check.conv.hess     = .makeCC(action = "ignore", tol = 1e-6),check.conv.grad     = .makeCC("ignore", tol = 2e-3, relTol = NULL)))
-    rdm_int_h1 <- lmer(model_h1,data=temp_data,REML=F,control = lmerControl(check.conv.singular = .makeCC(action = "ignore", tol = formals(isSingular)$tol),check.conv.hess     = .makeCC(action = "ignore", tol = 1e-6),check.conv.grad     = .makeCC("ignore", tol = 2e-3, relTol = NULL)))
+    rdm_int_h0 <- lmer(model_h0,data=temp_data,REML=F,control = lmerControl(check.conv.singular = .makeCC(action = "ignore", tol = 1e-4),check.conv.hess     = .makeCC(action = "ignore", tol = 1e-6),check.conv.grad     = .makeCC("ignore", tol = 2e-3, relTol = NULL)))
+    rdm_int_h1 <- lmer(model_h1,data=temp_data,REML=F,control = lmerControl(check.conv.singular = .makeCC(action = "ignore", tol = 1e-4),check.conv.hess     = .makeCC(action = "ignore", tol = 1e-6),check.conv.grad     = .makeCC("ignore", tol = 2e-3, relTol = NULL)))
     
     C0 <- coef(summary(rdm_int_h1))["(Intercept)", "Estimate"]
     EE <- coef(summary(rdm_int_h1))["EE", "Estimate"]
@@ -171,8 +171,8 @@ rpt_rhythmicity_new <- function(data, period=24, type="int", method="LR", cov=NU
       model_h1 <- as.formula(paste('y', paste(c('EE','FF','(1+EE+FF|id)',cov), collapse=" + "), sep=" ~ "))
     }
     
-    rdm_slope_h0 <- lmer(model_h0,data=temp_data,REML=F,control = lmerControl(check.conv.singular = .makeCC(action = "ignore", tol = formals(isSingular)$tol),check.conv.hess     = .makeCC(action = "ignore", tol = 1e-6),check.conv.grad     = .makeCC("ignore", tol = 2e-3, relTol = NULL)))
-    rdm_slope_h1 <- lmer(model_h1,data=temp_data,REML=F,control = lmerControl(check.conv.singular = .makeCC(action = "ignore", tol = formals(isSingular)$tol),check.conv.hess     = .makeCC(action = "ignore", tol = 1e-6),check.conv.grad     = .makeCC("ignore", tol = 2e-3, relTol = NULL)))
+    rdm_slope_h0 <- lmer(model_h0,data=temp_data,REML=F,control = lmerControl(check.conv.singular = .makeCC(action = "ignore", tol = 1e-4),check.conv.hess     = .makeCC(action = "ignore", tol = 1e-6),check.conv.grad     = .makeCC("ignore", tol = 2e-3, relTol = NULL)))
+    rdm_slope_h1 <- lmer(model_h1,data=temp_data,REML=F,control = lmerControl(check.conv.singular = .makeCC(action = "ignore", tol = 1e-4),check.conv.hess     = .makeCC(action = "ignore", tol = 1e-6),check.conv.grad     = .makeCC("ignore", tol = 2e-3, relTol = NULL)))
     
     C0 <- coef(summary(rdm_slope_h1))["(Intercept)", "Estimate"]
     EE <- coef(summary(rdm_slope_h1))["EE", "Estimate"]

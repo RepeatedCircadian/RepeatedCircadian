@@ -46,7 +46,7 @@ rho <- 0.2
 offset <- runif(1,0,3)
 sigmaMat <- ifelse(diag(m)==1,1,rho)
 tt <- rep(runif(m,0,24),n)
-yy <- as.vector(t(mvrnorm(n,rep(offset,m),sigmaMat)))
+yy <- as.vector(t(MASS::mvrnorm(n,rep(offset,m),sigmaMat)))
 rpt_rhythmicity(tt, yy, id, period=24, method="LR")
 
 Example 2
@@ -61,7 +61,7 @@ offset <- runif(1,0,3)
 sigmaMat <- ifelse(diag(m)==1,1,rho)
 t <- runif(m,0,24)
 tt <- rep(t,n)
-yy <- as.vector(t(mvrnorm(n,amp*sin(2*pi/24*(phase+t))+offset,sigmaMat)))
+yy <- as.vector(t(MASS::mvrnorm(n,amp*sin(2*pi/24*(phase+t))+offset,sigmaMat)))
 rpt_rhythmicity(tt, yy, id, period=24, method="LR")
 }
 \author{
